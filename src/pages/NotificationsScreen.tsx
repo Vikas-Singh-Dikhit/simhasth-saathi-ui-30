@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface Notification {
   id: string;
@@ -113,134 +114,187 @@ const NotificationsScreen = () => {
   }, []);
 
   return (
-    <div className="bg-background">
-      <div className="px-lg py-lg space-y-lg">
-        {/* Header */}
-        {/* <div className="flex items-center justify-between">
-          <div className="flex items-center gap-md">
-            <Button variant="ghost" size="sm" onClick={goBack}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+    <div className="min-h-screen-safe bg-gradient-to-br from-background via-muted/20 to-background">
+      <div className="container-mobile sm:container-tablet lg:container-desktop space-y-4 sm:space-y-6 py-4 sm:py-6">
+        {/* Enhanced Header with Gradient */}
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative overflow-hidden rounded-2xl bg-gradient-primary text-white p-6 sm:p-8 shadow-elegant"
+        >
+          <div className="absolute inset-0 bg-black/10"></div>
+          <div className="relative z-10 flex items-center justify-between">
             <div>
-              <h1 className="text-base font-bold text-foreground">सूचनाएं</h1>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                  <Bell className="h-5 w-5 sm:h-6 sm:w-6" />
+                </div>
+                <h1 className="text-responsive-xl font-bold font-heading">सूचनाएं</h1>
+              </div>
               {unreadCount > 0 && (
-                <p className="text-xs text-muted-foreground">{unreadCount} नई सूचनाएं</p>
+                <p className="text-white/90 text-responsive-sm font-medium">
+                  {unreadCount} नई सूचनाएं
+                </p>
               )}
             </div>
+            {unreadCount > 0 && (
+              <Button 
+                variant="secondary" 
+                size="sm" 
+                onClick={markAllAsRead}
+                className="bg-white/20 border-white/30 text-white hover:bg-white/30 shadow-soft"
+              >
+                <Check className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="text-xs sm:text-sm font-medium">सभी पढ़े</span>
+              </Button>
+            )}
           </div>
-          {unreadCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={markAllAsRead}>
-              <Check className="h-3 w-3 mr-1" />
-              <span className="text-xs">सभी पढ़े</span>
-            </Button>
-          )}
-        </div> */}
+        </motion.div>
 
         {/* Notifications List */}
         {notifications.length === 0 ? (
-          <div className="text-center py-2xl">
-            <Bell className="h-12 w-12 text-muted-foreground mx-auto mb-lg" />
-            <h3 className="text-base font-semibold text-foreground mb-sm">कोई सूचना नहीं</h3>
-            <p className="text-sm text-muted-foreground">अभी तक कोई नई सूचना नहीं आई है</p>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center py-16 sm:py-20"
+          >
+            <div className="relative inline-block mb-6">
+              <div className="absolute inset-0 bg-primary/10 rounded-full blur-2xl"></div>
+              <Bell className="relative h-16 w-16 sm:h-20 sm:w-20 text-muted-foreground/40 mx-auto" />
+            </div>
+            <h3 className="text-responsive-lg font-bold text-foreground mb-2 font-heading">कोई सूचना नहीं</h3>
+            <p className="text-responsive-sm text-muted-foreground max-w-sm mx-auto">अभी तक कोई नई सूचना नहीं आई है</p>
+          </motion.div>
         ) : (
-          <div className="space-y-sm">
-            {notifications.map((notification) => {
-              const Icon = getNotificationIcon(notification.type);
-              const iconColor = getNotificationColor(notification.type, notification.priority);
-              
-              return (
-                <Card 
-                  key={notification.id} 
-                  className={`cursor-pointer transition-all hover:shadow-medium ${
-                    !notification.isRead ? 'border-primary/30 bg-primary/5' : ''
-                  }`}
-                  onClick={() => markAsRead(notification.id)}
-                >
-                  <CardContent className="p-lg">
-                    <div className="flex items-start gap-md">
-                      <div className={`p-sm rounded-lg bg-background ${iconColor}`}>
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between mb-xs">
-                          <h3 className={`font-medium text-sm ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
-                            {notification.title}
-                          </h3>
-                          <div className="flex items-center gap-sm ml-sm">
-                            {notification.priority === 'high' && (
-                              <Badge variant="destructive" className="text-xs px-sm py-xs">तुरंत</Badge>
-                            )}
-                            {!notification.isRead && (
-                              <div className="w-1.5 h-1.5 bg-primary rounded-full" />
-                            )}
-                          </div>
-                        </div>
-                        
-                        <p className={`text-sm mb-sm ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
-                          {notification.message}
-                        </p>
-                        
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-xs text-xs text-muted-foreground">
-                            <Clock className="h-3 w-3" />
-                            <span>{notification.time}</span>
+          <div className="space-y-3 sm:space-y-4">
+            <AnimatePresence>
+              {notifications.map((notification, index) => {
+                const Icon = getNotificationIcon(notification.type);
+                const iconColor = getNotificationColor(notification.type, notification.priority);
+                
+                return (
+                  <motion.div
+                    key={notification.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: -100 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <Card 
+                      className={`cursor-pointer transition-all duration-200 hover:shadow-elegant hover:scale-[1.01] card-interactive ${
+                        !notification.isRead 
+                          ? 'border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-transparent shadow-medium' 
+                          : 'border-card-border shadow-soft'
+                      }`}
+                      onClick={() => markAsRead(notification.id)}
+                    >
+                      <CardContent className="p-4 sm:p-5">
+                        <div className="flex items-start gap-3 sm:gap-4">
+                          <div className={`p-2.5 sm:p-3 rounded-xl ${
+                            notification.priority === 'high' ? 'bg-gradient-danger' :
+                            notification.type === 'safety' ? 'bg-gradient-secondary' :
+                            notification.type === 'group' ? 'bg-gradient-success' :
+                            'bg-gradient-card'
+                          } shadow-soft`}>
+                            <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${
+                              notification.priority === 'high' || notification.type === 'safety' || notification.type === 'group'
+                                ? 'text-white'
+                                : iconColor
+                            }`} />
                           </div>
                           
-                          <div className="flex items-center gap-xs">
-                            {notification.actionRequired && (
-                              <Button size="sm" variant="outline" className="h-6 text-xs px-sm">
-                                कार्रवाई करें
-                              </Button>
-                            )}
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="h-6 w-6 p-0 hover:bg-destructive hover:text-destructive-foreground"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteNotification(notification.id);
-                              }}
-                            >
-                              <X className="h-3 w-3" />
-                            </Button>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between mb-2">
+                              <h3 className={`font-semibold text-responsive-sm ${!notification.isRead ? 'text-foreground' : 'text-muted-foreground'}`}>
+                                {notification.title}
+                              </h3>
+                              <div className="flex items-center gap-2 ml-2">
+                                {notification.priority === 'high' && (
+                                  <Badge variant="destructive" className="text-xs px-2 py-0.5 shadow-soft">तुरंत</Badge>
+                                )}
+                                {!notification.isRead && (
+                                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse shadow-glow" />
+                                )}
+                              </div>
+                            </div>
+                            
+                            <p className={`text-responsive-xs mb-3 leading-relaxed ${!notification.isRead ? 'text-foreground/80' : 'text-muted-foreground'}`}>
+                              {notification.message}
+                            </p>
+                            
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <Clock className="h-3 w-3" />
+                                <span>{notification.time}</span>
+                              </div>
+                              
+                              <div className="flex items-center gap-2">
+                                {notification.actionRequired && (
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline" 
+                                    className="h-7 text-xs px-3 hover:bg-primary hover:text-primary-foreground transition-colors"
+                                  >
+                                    कार्रवाई करें
+                                  </Button>
+                                )}
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive transition-colors"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteNotification(notification.id);
+                                  }}
+                                >
+                                  <X className="h-3.5 w-3.5" />
+                                </Button>
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         )}
 
-        {/* Quick Actions */}
+        {/* Enhanced Quick Actions */}
         {notifications.length > 0 && (
-          <Card className="bg-card shadow-soft">
-            <CardContent className="p-md">
-              <div className="flex gap-sm">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="flex-1 h-10"
-                  onClick={markAllAsRead}
-                  disabled={unreadCount === 0}
-                >
-                  सभी पढ़े
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="flex-1 h-10"
-                  onClick={() => setNotifications([])}
-                >
-                  सभी साफ़ करें
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="bg-gradient-card border-2 border-card-border shadow-elegant">
+              <CardContent className="p-4 sm:p-5">
+                <div className="grid grid-cols-2 gap-3">
+                  <Button 
+                    variant="outline" 
+                    size="lg" 
+                    className="h-12 font-medium hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-200"
+                    onClick={markAllAsRead}
+                    disabled={unreadCount === 0}
+                  >
+                    <Check className="h-4 w-4 mr-2" />
+                    सभी पढ़े
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="lg" 
+                    className="h-12 font-medium hover:bg-destructive hover:text-destructive-foreground hover:border-destructive transition-all duration-200"
+                    onClick={() => setNotifications([])}
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    सभी साफ़ करें
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         )}
       </div>
     </div>

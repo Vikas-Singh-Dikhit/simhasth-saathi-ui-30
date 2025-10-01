@@ -389,7 +389,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         {showLayers.routes && popularRoutes.map((route) => (
           <Polyline
             key={route.id}
-            positions={route.points.map(p => [p.lat, p.lng])}
+            positions={route.points.map(p => [p.lat, p.lng] as [number, number])}
             pathOptions={{
               color: selectedRoute === route.id ? getRouteColor(route.type) : '#94a3b8',
               weight: selectedRoute === route.id ? 4 : 2,
